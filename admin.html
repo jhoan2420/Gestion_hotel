@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel - Panel de Administración</title>
+    <link rel="stylesheet" href="css/login.css">
+    <style>
+        /* Estilos minimalistas para el Dashboard del Administrador */
+        .admin-container { 
+            display: flex; 
+            min-height: 100vh; 
+            background-color: #1a1a1f; 
+            color: #ffffff; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+        }
+        
+        /* Menú Lateral Izquierdo */
+        .sidebar { 
+            width: 260px; 
+            background-color: #23232e; 
+            padding: 2rem 1rem; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: space-between; 
+            border-right: 1px solid #3a3a45; 
+        }
+        .sidebar h2 { 
+            font-size: 1.4rem; 
+            text-align: center; 
+            margin-bottom: 2rem; 
+            color: #1abc9c; 
+            font-weight: 600; 
+        }
+        .menu-btn { 
+            background: none; 
+            border: none; 
+            color: #a0a0b0; 
+            padding: 1rem; 
+            text-align: left; 
+            width: 100%; 
+            font-size: 1rem; 
+            cursor: pointer; 
+            border-radius: 8px; 
+            margin-bottom: 0.5rem; 
+            transition: all 0.2s; 
+            font-weight: 500; 
+        }
+        .menu-btn:hover, .menu-btn.active { 
+            background-color: #1abc9c; 
+            color: white; 
+        }
+        .logout-btn { 
+            background-color: #ff5757; 
+            color: white; 
+            border: none; 
+            padding: 0.75rem; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-weight: 600; 
+        }
+
+        /* Contenido Principal Derecho */
+        .main-content { 
+            flex: 1; 
+            padding: 2.5rem; 
+            background-color: #1e1e24; 
+        }
+        .header-main { 
+            margin-bottom: 2rem; 
+            border-bottom: 1px solid #3a3a45; 
+            padding-bottom: 1rem; 
+        }
+        
+        /* Ventanas/Secciones (Ocultas por defecto) */
+        .view-section { 
+            display: none; 
+        }
+        .view-section.active { 
+            display: block; 
+            animation: fadeIn 0.3s ease-in-out; 
+        }
+
+        /* Formularios y Estructuras de Tarjeta */
+        .form-group { 
+            margin-bottom: 1.2rem; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 0.5rem; 
+        }
+        .form-group label {
+            font-size: 0.9rem;
+            color: #a0a0b0;
+        }
+        .form-group input, .form-group select { 
+            padding: 0.75rem; 
+            background-color: #2a2a32; 
+            border: 1px solid #3a3a45; 
+            border-radius: 6px; 
+            color: white; 
+            font-size: 1rem; 
+            outline: none;
+        }
+        .form-group input:focus, .form-group select:focus {
+            border-color: #1abc9c;
+        }
+        
+        .btn-submit { 
+            background-color: #1abc9c; 
+            color: white; 
+            border: none; 
+            padding: 0.75rem 1.5rem; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-weight: 600; 
+            font-size: 1rem; 
+            transition: background 0.2s;
+        }
+        .btn-submit:hover { 
+            background-color: #16a085; 
+        }
+
+        .grid-forms { 
+            display: grid; 
+            grid-template-columns: 1fr 2fr; 
+            gap: 2rem; 
+        }
+        .card-panel { 
+            background-color: #23232e; 
+            padding: 1.5rem; 
+            border-radius: 10px; 
+            border: 1px solid #3a3a45; 
+        }
+
+        /* Tablas de Datos */
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 1rem; 
+            background-color: #23232e; 
+            border-radius: 8px; 
+            overflow: hidden; 
+        }
+        th, td { 
+            padding: 1rem; 
+            text-align: left; 
+            border-bottom: 1px solid #3a3a45; 
+        }
+        th { 
+            background-color: #2a2a32; 
+            color: #1abc9c; 
+            font-weight: 600; 
+        }
+        tr:hover { 
+            background-color: #2a2a32; 
+        }
+        
+        .btn-delete { 
+            background-color: #ff5757; 
+            color: white; 
+            border: none; 
+            padding: 0.4rem 0.8rem; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            font-size: 0.85rem; 
+            transition: background 0.2s;
+        }
+        .btn-delete:hover { 
+            background-color: #e04848; 
+        }
+
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(10px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+    </style>
+</head>
+<body>
+
+    <div class="admin-container">
+        <div class="sidebar">
+            <div>
+                <h2>Panel Admin</h2>
+                <button class="menu-btn active" onclick="cambiarVentana('habitaciones')">🛏️ Habitaciones</button>
+                <button class="menu-btn" onclick="cambiarVentana('reservas')">📅 Ver Reservas</button>
+                <button class="menu-btn" onclick="cambiarVentana('clientes')">👥 Administrar Clientes</button>
+                <button class="menu-btn" onclick="cambiarVentana('facturas')">💰 Facturas</button>
+            </div>
+            <button class="logout-btn" onclick="cerrarSesionAdmin()">Cerrar Sesión</button>
+        </div>
+
+        <div class="main-content">
+            <div class="header-main">
+                <h1 id="titulo-panel">Gestión de Habitaciones</h1>
+                <p style="color: #a0a0b0;">Bienvenido, <span id="nombre-admin">Administrador</span></p>
+            </div>
+
+            <div id="sec-habitaciones" class="view-section active">
+                <div class="grid-forms">
+                    <div class="card-panel">
+                        <h3>Agregar Habitación</h3>
+                        <form id="form-habitacion" style="margin-top: 1rem;">
+                            <div class="form-group">
+                                <label>Número de Habitación</label>
+                                <input type="number" id="hab-id" required placeholder="Ej: 101">
+                            </div>
+                            <div class="form-group">
+                                <label>Tipo de Habitación</label>
+                                <select id="hab-tipo">
+                                    <option value="Individual">Individual</option>
+                                    <option value="Doble matrimonial">Doble matrimonial</option>
+                                    <option value="Suite Ejecutiva">Suite Ejecutiva</option>
+                                    <option value="Familiar">Familiar</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Precio por Noche ($)</label>
+                                <input type="number" step="0.01" id="hab-precio" required placeholder="Ej: 45.00">
+                            </div>
+                            <div class="form-group">
+                                <label>Estado Inicial</label>
+                                <select id="hab-estado" required>
+                                    <option value="Disponible">Disponible</option>
+                                    <option value="Reservado">Reservado</option>
+                                    <option value="Mantenimiento">Mantenimiento</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn-submit">Guardar Habitación</button>
+                        </form>
+                    </div>
+
+                    <div class="card-panel">
+                        <h3>Inventario Actual</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>N°</th>
+                                    <th>Tipo</th>
+                                    <th>Precio</th>
+                                    <th>Estado</th>
+                                    <th>Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-habitaciones">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="sec-reservas" class="view-section">
+                <div class="card-panel">
+                    <h3>Registro General de Estancias</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID Reserva</th>
+                                <th>Cliente</th>
+                                <th>Habitación</th>
+                                <th>F. Entrada</th>
+                                <th>F. Salida</th>
+                                <th>Total</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-reservas">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="sec-clientes" class="view-section">
+                <div class="card-panel">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <h3>Huéspedes Registrados</h3>
+                        <button class="btn-submit" onclick="abrirModalAgregarCliente()">+ Agregar Cliente</button>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Cédula/Doc</th>
+                                <th>Nombre Completo</th>
+                                <th>Teléfono</th>
+                                <th>Correo Electrónico</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-clientes">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="sec-facturas" class="view-section">
+                <div class="card-panel">
+                    <h3>Historial de Facturas y Pagos</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID Pago</th>
+                                <th>ID Cliente</th>
+                                <th>Fecha Pago</th>
+                                <th>Método</th>
+                                <th>Monto Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-facturas-body">
+                            <tr>
+                                <td colspan="6" style="text-align: center; color: #a0a0b0; padding: 2rem;">Cargando historial de facturación...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="modal-editar-cliente" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 1000;">
+        <div class="card-panel" style="width: 100%; max-width: 450px; position: relative;">
+            <span onclick="cerrarModalCliente()" style="position: absolute; top: 10px; right: 15px; cursor: pointer; font-size: 1.5rem; color: #a0a0b0;">&times;</span>
+            <h3 style="color: #1abc9c; margin-bottom: 1.5rem;">Modificar Huésped</h3>
+            
+            <form id="form-editar-cliente">
+                <input type="hidden" id="edit-cli-id">
+                <div class="form-group">
+                    <label>Documento de Identidad (Cédula)</label>
+                    <input type="text" id="edit-cli-doc" required>
+                </div>
+                <div class="form-group">
+                    <label>Nombre</label>
+                    <input type="text" id="edit-cli-nombre" required>
+                </div>
+                <div class="form-group">
+                    <label>Apellido</label>
+                    <input type="text" id="edit-cli-apellido" required>
+                </div>
+                <div class="form-group">
+                    <label>Teléfono</label>
+                    <input type="text" id="edit-cli-telefono">
+                </div>
+                <div class="form-group">
+                    <label>Correo Electrónico</label>
+                    <input type="email" id="edit-cli-correo" required>
+                </div>
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" id="edit-cli-contrasena" required>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                    <button type="submit" class="btn-submit" style="flex: 1;">Actualizar Datos</button>
+                    <button type="button" onclick="cerrarModalCliente()" class="btn-delete" style="flex: 1; background-color: #55555e;">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-agregar-cliente" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 1000;">
+        <div class="card-panel" style="width: 100%; max-width: 450px; position: relative;">
+            <span onclick="cerrarModalAgregarCliente()" style="position: absolute; top: 10px; right: 15px; cursor: pointer; font-size: 1.5rem; color: #a0a0b0;">&times;</span>
+            <h3 style="color: #1abc9c; margin-bottom: 1.5rem;">Registrar Nuevo Huésped</h3>
+            
+            <form id="form-agregar-cliente">
+                <div class="form-group">
+                    <label>Documento de Identidad (Cédula)</label>
+                    <input type="text" id="add-cli-doc" required placeholder="Ej: 1725556661">
+                </div>
+                <div class="form-group">
+                    <label>Nombre</label>
+                    <input type="text" id="add-cli-nombre" required placeholder="Ej: Luis">
+                </div>
+                <div class="form-group">
+                    <label>Apellido</label>
+                    <input type="text" id="add-cli-apellido" required placeholder="Ej: Andrade">
+                </div>
+                <div class="form-group">
+                    <label>Teléfono</label>
+                    <input type="text" id="add-cli-telefono" placeholder="Ej: 0991234567">
+                </div>
+                <div class="form-group">
+                    <label>Correo Electrónico</label>
+                    <input type="email" id="add-cli-correo" required placeholder="luis@correo.com">
+                </div>
+                <div class="form-group">
+                    <label>Contraseña para el Cliente</label>
+                    <input type="password" id="add-cli-contrasena" required placeholder="Asigna una clave inicial">
+                </div>
+                
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                    <button type="submit" class="btn-submit" style="flex: 1;">Registrar Cliente</button>
+                    <button type="button" onclick="cerrarModalAgregarCliente()" class="btn-delete" style="flex: 1; background-color: #55555e;">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script src="js/admin.js"></script>
+</body>
+</html>

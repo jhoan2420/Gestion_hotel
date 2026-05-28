@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel - Panel de Reservaciones</title>
+    <style>
+        body {
+            background-color: #1a1a1f;
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        .client-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .header-panel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #23232e;
+            padding: 1.5rem 2rem;
+            border-radius: 12px;
+            border: 1px solid #3a3a45;
+            margin-bottom: 2rem;
+        }
+        .header-panel h1 {
+            font-size: 1.6rem;
+            color: #ffffff;
+            margin: 0;
+        }
+        .logout-btn {
+            background-color: #ff5757;
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+        .logout-btn:hover { background-color: #e04848; }
+
+        .tabs-menu {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #3a3a45;
+            padding-bottom: 0.5rem;
+        }
+        .tab-btn {
+            background: none;
+            border: none;
+            color: #a0a0b0;
+            font-size: 1.05rem;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            transition: color 0.2s;
+            position: relative;
+        }
+        .tab-btn.active {
+            color: #1abc9c;
+        }
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -0.6rem;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: #1abc9c;
+        }
+
+        .view-section { display: none; }
+        .view-section.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+
+        .rooms-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+        .room-card {
+            background-color: #23232e;
+            border: 1px solid #3a3a45;
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+        .room-card:hover {
+            transform: translateY(-4px);
+            border-color: #4d5bf7;
+        }
+        .room-card h3 { color: #4d5bf7; margin-top: 0; font-size: 1.3rem; }
+        .room-info { color: #a0a0b0; font-size: 0.95rem; margin: 0.5rem 0; }
+        .room-price { font-size: 1.1rem; font-weight: 700; color: #ffffff; margin: 1rem 0; }
+        
+        .btn-reserve {
+            width: 100%;
+            background-color: #4d5bf7;
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-reserve:hover { background-color: #3b4ad1; }
+
+        .card-panel {
+            background-color: #23232e;
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid #3a3a45;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid #3a3a45; }
+        th { color: #1abc9c; font-weight: 600; background-color: #2a2a32; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="client-container">
+        <div class="header-panel">
+            <div>
+                <h1>Panel de Reservaciones</h1>
+                <p style="color: #a0a0b0; margin: 0.3rem 0 0 0;">Hola, <span id="nombre-cliente">Cargando usuario...</span> 👋</p>
+            </div>
+            <button class="logout-btn" onclick="cerrarSesionCliente()">Cerrar Sesión</button>
+        </div>
+
+        <div class="tabs-menu">
+            <button id="btn-tab-crear" class="tab-btn active" onclick="cambiarPestana('crear')">🛏️ Crear Reservación</button>
+            <button id="btn-tab-historial" class="tab-btn" onclick="cambiarPestana('historial')">📅 Historial de Reservas</button>
+        </div>
+
+        <div id="sec-crear-reserva" class="view-section active">
+            <h2 style="margin-bottom: 1.5rem; font-weight: 500;">Habitaciones Disponible</h2>
+            <div class="rooms-grid" id="contenedor-habitaciones">
+                </div>
+        </div>
+
+        <div id="sec-historial-reserva" class="view-section">
+            <div class="card-panel">
+                <h2 style="margin-top: 0; color: #1abc9c; font-weight: 500;">Mis Estancias Registradas</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID Reserva</th>
+                            <th>Habitación</th>
+                            <th>Fecha Entrada</th>
+                            <th>Fecha Salida</th>
+                            <th>Total Pagado</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-historial-cliente">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/reservas.js"></script>
+</body>
+</html>
